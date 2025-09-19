@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Moodie 🌸</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>🌸 Moodie – Your Mood Journal 🌸</h1>
+    
+    <form id="moodForm">
+      <label>How are you feeling today?</label>
+      <div class="mood-buttons">
+        <button type="button" data-mood="😊">😊</button>
+        <button type="button" data-mood="😢">😢</button>
+        <button type="button" data-mood="😍">😍</button>
+        <button type="button" data-mood="😡">😡</button>
+        <button type="button" data-mood="😴">😴</button>
+      </div>
+      
+      <input type="hidden" id="mood" required>
+      
+      <label>Write a little note 💭</label>
+      <textarea id="note" placeholder="Type here..."></textarea>
+      
+      <button type="submit" class="save-btn">Save Entry ✨</button>
+    </form>
+
+    <h2>Your Past Entries 📖</h2>
+    <ul id="entries"></ul>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
+
+<form id="moodForm">
+  <label>Mood:</label>
+  <input type="text" id="mood" required>
+  
+  <label>Note:</label>
+  <textarea id="note"></textarea>
+  
+  <button type="submit">Save</button>
+</form>
+
+<ul id="entries"></ul>
+
+<script>
+const API_URL = "http://localhost:5000/api/entries";
+
+document.getElementById("moodForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  
+  const mood = document.getElementById("mood").value;
+  const note = document.getElementById("note").value;
+
+  await fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ mood, note })
+  });
+
+  loadEntries();
+});
+
+async function loadEntries() {
+  const res = await fetch(API_URL);
+  const entries = await res.json();
+
+  document.getElementById("entries").innerHTML = entries.map(e => `
+    <li><b>${e.mood}</b>: ${e.note} <i>(${new Date(e.date).toLocaleString()})</i></li>
+  `).join("");
+}
+
+loadEntries();
+</script>
